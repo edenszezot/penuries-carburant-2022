@@ -1,0 +1,23 @@
+# Python et environnements
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+.env
+.env.*
+
+# Données téléchargées et tableaux produits
+data/brut/*
+!data/brut/.gitkeep
+data/propre/*
+!data/propre/.gitkeep
+
+# Exports temporaires, anciennes versions du notebook
+*.html
+main_sauvegarde*.ipynb
+main_avant*.ipynb
+figures/comparaison_departement_jour.csv
+figures/predictions_test.csv
+figures/04_modele_propagation.png
