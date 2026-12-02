@@ -1,7 +1,7 @@
 
 # Les pénuries de carburant se propagent-elles comme une épidémie ?
 
-Projet  de Python pour la data science — ENSAE, 2A
+Projet de Python pour la data science — ENSAE, 2A
 
 **Eden Szezot**
 
@@ -15,21 +15,19 @@ On cherche également à savoir si cette association est plus forte dans les dé
 
 ## Données
 
-Nous utilisons trois sources publiques :
+Le projet utilise trois sources publiques :
 
-- Les déclarations de rupture des stations-service publiées sur prix-carburants.gouv.fr.
+- Les déclarations de rupture des stations-service publiées sur [prix-carburants.gouv.fr](https://www.prix-carburants.gouv.fr/).
 - Les données de nouvelles hospitalisations COVID-19 publiées par Santé publique France.
-- Les données du parc automobile diesel en 2022 publiées par le SDES.
+- Les données du parc automobile publiées par le SDES.
 
-Les données des stations sont observées quotidiennement à 13 h. Les fichiers sources volumineux ne sont pas inclus dans le dépôt GitHub.
+La situation des stations est reconstruite quotidiennement à 13 h. Les fichiers sources volumineux ne sont pas inclus dans le dépôt GitHub.
 
+Pour le parc automobile, j'utilise les données des voitures particulières par département. Le fichier contient plusieurs années, mais je sélectionne uniquement **2022** et les catégories « Diesel - thermique » et « Diesel - hybride NR ».
 
-Pour le parc automobile, j'utilise les données du SDES sur les voitures particulières au 1er janvier 2022.
+J'utilise la colonne `numerateur`, qui donne le nombre de véhicules, puis j'additionne les effectifs par département.
 
-À partir de l'export CSV, je sélectionne l'année 2022 et les catégories « Diesel - thermique » et « Diesel - hybride NR ». J'utilise la colonne `numerateur`, qui donne le nombre de véhicules, puis j'additionne les effectifs par département.
-
-Source : [SDES - Parc de véhicules en circulation au 1er janvier 2022](https://www.statistiques.developpement-durable.gouv.fr/donnees-sur-le-parc-de-vehicules-en-circulation-au-1er-janvier-2022).
-
+Source : [Voitures particulières en circulation par carburant – données départementales](https://www.data.gouv.fr/datasets/part-de-voitures-particulieres-vp-en-circulation-par-carburant?resource_id=34ca3062-5d5f-4295-869d-546e0d4a81d9), à partir des données du SDES.
 
 ## Méthode
 
@@ -45,7 +43,7 @@ Enfin, on étudie les ruptures des stations situées à moins de 5 km les unes d
 
 L'analyse met en évidence une forte évolution des pénuries au cours du mois d'octobre 2022, avec des différences entre les stations et les territoires.
 
-Le coefficient d'interaction entre la proportion de stations voisines en rupture et la pression automobile n'est pas statistiquement significatif au seuil de 5 % .
+Le coefficient d'interaction entre la proportion de stations voisines en rupture et la pression automobile n'est pas statistiquement significatif au seuil de 5 % (p-value ≈ 0,554).
 
 Notre analyse ne permet donc pas de confirmer l'hypothèse selon laquelle la pression automobile renforce l'association spatiale entre les ruptures. Elle ne permet pas non plus de conclure à l'absence de tout effet.
 
@@ -66,35 +64,34 @@ Le projet a été réalisé avec Python 3.11.
 
 Pour installer les bibliothèques nécessaires :
 
-`pip install -r requirements.txt`
+```bash
+python -m pip install -r requirements.txt
+```
 
-Il faut ensuite récupérer les fichiers sources officiels :
+Les données sources ne sont pas incluses dans le dépôt. Il faut d'abord :
 
-1. Placer l'archive `PrixCarburants_annuel_2022.zip` dans `data/brut/`.
-2. Récupérer le fichier du parc automobile du SDES (`parc_vp_departements.csv`).
-3. Télécharger les données COVID avec `python scripts/telecharger_covid.py`.
+1. Télécharger l'[archive officielle des carburants de 2022](https://donnees.roulez-eco.fr/opendata/annee/2022) et la placer dans `data/brut/` sous le nom `PrixCarburants_annuel_2022.zip`.
+2. Télécharger le fichier CSV des [voitures particulières par carburant et par département](https://www.data.gouv.fr/datasets/part-de-voitures-particulieres-vp-en-circulation-par-carburant?resource_id=34ca3062-5d5f-4295-869d-546e0d4a81d9).
+3. Télécharger les données COVID avec :
 
-La préparation des données des stations se lance avec :
+```bash
+python scripts/telecharger_covid.py
+```
 
-`python scripts/preparer_donnees.py`
+Importer ensuite le fichier automobile téléchargé, en remplaçant `CHEMIN_DU_CSV` par son emplacement sur l'ordinateur :
 
-L'importation du parc automobile se fait avec :
+```bash
+python scripts/importer_parc_automobile.py CHEMIN_DU_CSV
+```
 
-`python scripts/importer_parc_automobile.py CHEMIN_DU_CSV`
-
-Pour obtenir les graphiques descriptifs :
-
-`python scripts/graphiques_essentiels.py`
-
-Et pour estimer le modèle statistique :
-
-`python scripts/estimer_pression_automobile.py`
-
-Le notebook `main.ipynb` présente l'ensemble de la démarche et les résultats.
-
-Pour relancer l'ensemble des traitements et des graphiques, une fois les données sources préparées :
+Enfin, lancer l'ensemble des traitements et des graphiques :
 
 ```bash
 python scripts/reproduire_tout.py
 ```
 
+Ce dernier script prépare les données des stations, crée les graphiques et estime le modèle statistique.
+
+Le notebook `main.ipynb` présente la démarche complète et les résultats.
+
+La procédure de reproduction a été exécutée avec succès dans l'environnement de développement du projet. Elle n'a pas été vérifiée sur une installation entièrement nouvelle.
