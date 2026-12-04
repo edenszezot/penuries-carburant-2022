@@ -72,30 +72,44 @@ def estimer_interaction(x: np.ndarray, y: np.ndarray,
 
     erreurs_types = np.sqrt(np.diag(covariance))
 
-    # Intervalle de confiance à 95 % et p-value bilatérale.
+    # On peut maintenant interpréter séparément deux coefficients :
+    # beta : voisinage à la pression automobile moyenne (standardisée à 0).
+    # theta : différence de cette association pour +1 écart-type de pression.
     quantile = float(loi_student.ppf(0.975, nb_deps - 1))
-    theta = beta[1]
-    erreur_theta = erreurs_types[1]
+    beta_voisinage, theta = map(float, beta)
+    erreur_beta, erreur_theta = map(float, erreurs_types)
 
-    borne_basse = float(theta - quantile * erreur_theta)
-    borne_haute = float(theta + quantile * erreur_theta)
+    def intervalle(coefficient, erreur):
+        return [float(coefficient - quantile * erreur),
+                float(coefficient + quantile * erreur)]
 
-    p_value = float(
-        2 * loi_student.sf(abs(theta / erreur_theta), df=nb_deps - 1)
-    )
+    def valeur_p(coefficient, erreur):
+        if erreur <= 0:
+            return 0.0 if coefficient != 0 else 1.0
+        return float(2 * loi_student.sf(abs(coefficient / erreur), df=nb_deps - 1))
+
+    ic_beta = intervalle(beta_voisinage, erreur_beta)
+    ic_theta = intervalle(theta, erreur_theta)
+    p_beta = valeur_p(beta_voisinage, erreur_beta)
+    p_value = valeur_p(theta, erreur_theta)
 
     return {
-        "beta_voisinage": float(beta[0]),
+        "beta_voisinage": beta_voisinage,
+        "erreur_type_beta": erreur_beta,
+        "ic_beta_95": ic_beta,
+        "p_value_beta": p_beta,
+        "effet_voisinage_25pp_points": beta_voisinage * 25,
+        "ic_effet_voisinage_25pp_points": [v * 25 for v in ic_beta],
         "theta_interaction": float(theta),
         "erreur_type_theta": float(erreur_theta),
-        "ic_theta_95": [borne_basse, borne_haute],
+        "ic_theta_95": ic_theta,
         "p_value_bilaterale": p_value,
         "departements_clusters": nb_deps,
         "groupes_departement_jour": groupes_actifs,
         "observations": nb_obs,
         "nouvelles_ruptures": int(y.sum()),
         "effet_interaction_25pp_points": float(theta * 25),
-        "ic_effet_25pp_points": [borne_basse * 25, borne_haute * 25],
+        "ic_effet_25pp_points": [v * 25 for v in ic_theta],
     }
 
 
@@ -246,6 +260,7 @@ def tester_hypothese(stations: pd.DataFrame, panel: pd.DataFrame,
         "pression_ecart_type": float(pression_dep.std()),
         "unite": "points de pourcentage de risque par +25 points de voisinage et +1 écart-type de pression",
         "test": "H0 : theta = 0 ; H1 : theta != 0",
+        "test_voisinage": "H0 : beta = 0 à pression standardisée nulle",
         "methode": "Régression linéaire de probabilité, effets fixes département×jour, SE cluster département",
     })
 

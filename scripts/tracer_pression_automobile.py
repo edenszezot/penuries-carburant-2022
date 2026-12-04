@@ -28,35 +28,29 @@ def main():
     x = [p["voitures_par_station"] for p in points]
     y = [p["effet_local_25pp_points"] for p in points]
 
+    # Le graphique est descriptif : les coefficients du modèle sont dans le notebook.
+    # Les marges sont calculées automatiquement pour éviter les étiquettes coupées.
     # On crée le nuage de points.
-    fig, ax = plt.subplots(figsize=(8, 4.7))
+    fig, ax = plt.subplots(figsize=(8, 4.8), layout="constrained")
 
     ax.scatter(x, y, s=24, alpha=0.68, color="#2a648f")
     ax.axhline(0, color="#777", lw=1, ls=":")
 
     ax.set(
-        title="Pression automobile et association locale des ruptures",
-        xlabel="Voitures diesel par station distribuant du gazole",
-        ylabel="Variation associée du risque pour +25 points de voisines en rupture",
+        title="Pression automobile et ruptures",
+        xlabel="Voitures diesel par station",
+        ylabel="Variation du risque (points de %)",
     )
 
     ax.grid(axis="y", alpha=0.15)
     ax.spines[["top", "right"]].set_visible(False)
 
-    fig.text(
-        0.1, 0.005,
-        "Associations descriptives par département, sans interprétation causale.",
-        fontsize=8,
-        color="#555",
-    )
-
-    fig.tight_layout(rect=(0, 0.06, 1, 1))
 
     # On enregistre le graphique.
     sortie = RACINE / "figures/05_pression_automobile.png"
     sortie.parent.mkdir(exist_ok=True)
 
-    fig.savefig(sortie, dpi=165)
+    fig.savefig(sortie, dpi=165, bbox_inches="tight", pad_inches=0.25)
     plt.close(fig)
 
     print("Graphique créé :", sortie)

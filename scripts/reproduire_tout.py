@@ -9,6 +9,7 @@ SCRIPTS = (
     "preparer_donnees.py",
     "graphiques_essentiels.py",
     "estimer_pression_automobile.py",
+    "analyser_voisinage.py",
 )
 
 

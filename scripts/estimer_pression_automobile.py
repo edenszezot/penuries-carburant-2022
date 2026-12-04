@@ -66,6 +66,9 @@ def main():
     )
 
     print("Nombre d'observations :", resultat["observations"])
+    print("Coefficient beta (voisinage à pression moyenne) :", resultat["beta_voisinage"])
+    print("IC beta 95 % :", resultat["ic_beta_95"])
+    print("p-value beta :", resultat["p_value_beta"])
     print("Coefficient theta :", resultat["theta_interaction"])
     print("Intervalle de confiance :", resultat["ic_theta_95"])
     print("p-value :", resultat["p_value_bilaterale"])
